@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stitch Prompt Builder</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Blocked state: shown when not on correct page -->
+    <div id="blockedView" class="view" style="display: none">
+      <div class="blocked-container">
+        <div class="blocked-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+        </div>
+        <h2 class="blocked-title">Not Available Here</h2>
+        <p class="blocked-text" id="blockedMessage">
+          This extension only works on the Stitch homepage for creating new designs.
+        </p>
+        <a href="https://stitch.withgoogle.com/" target="_blank" class="blocked-link">
+          Go to Stitch
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main stepper view -->
+    <div id="mainView" class="view" style="display: none">
+      <!-- Draft bar - always present, content toggles -->
+      <div class="draft-bar" id="draftBar">
+        <span class="draft-indicator" id="draftIndicator"></span>
+        <div class="draft-actions" id="draftActions" style="display: none">
+          <button class="draft-btn draft-new" id="draftNew">Start New</button>
+        </div>
+      </div>
+
+      <!-- Header with stepper progress -->
+      <header>
+        <h1>Stitch Prompt Builder</h1>
+        <div class="stepper">
+          <div class="stepper-track">
+            <div class="stepper-track-fill" id="stepperTrackFill"></div>
+          </div>
+          <div class="stepper-node active" data-step="1">
+            <div class="node-circle">
+              <span class="node-number">1</span>
+              <svg class="node-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span class="node-label">Describe</span>
+          </div>
+          <div class="stepper-node" data-step="2">
+            <div class="node-circle">
+              <span class="node-number">2</span>
+              <svg class="node-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span class="node-label">Style</span>
+          </div>
+          <div class="stepper-node" data-step="3">
+            <div class="node-circle">
+              <span class="node-number">3</span>
+              <svg class="node-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span class="node-label">Vibe</span>
+          </div>
+          <div class="stepper-node" data-step="4">
+            <div class="node-circle">
+              <span class="node-number">4</span>
+              <svg class="node-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span class="node-label">Sections</span>
+          </div>
+          <div class="stepper-node" data-step="5">
+            <div class="node-circle">
+              <span class="node-number">5</span>
+              <svg class="node-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span class="node-label">Confirm</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Step 1: Describe -->
+      <div class="step" id="step-1">
+        <div class="step-content">
+          <h2 class="step-title">Describe Your Page</h2>
+          <p class="step-description">Tell us about the page you want to create</p>
+
+          <div class="form-group">
+            <label class="form-label" for="projectName">Project Name</label>
+            <input type="text" id="projectName" class="form-input" placeholder="e.g. The Pacing Project" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pageDescription">What is this page about? <span class="required">*</span></label>
+            <textarea id="pageDescription" class="form-textarea" rows="3" placeholder="e.g. A landing page for a running podcast"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="keyContent">Key content to include</label>
+            <textarea id="keyContent" class="form-textarea form-textarea-sm" rows="2" placeholder="e.g. Hero with headline 'Stories about racing', links to podcast platforms"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Style -->
+      <div class="step" id="step-2" style="display: none">
+        <div class="step-content">
+          <h2 class="step-title">Choose a Design Style</h2>
+          <p class="step-description">Select from Stitch's style word bank</p>
+          <div class="option-grid" id="designStyles">
+            <!-- Layout & Structure -->
+            <button class="option-card" data-value="Bento Grid" data-category="Layout & Structure">
+              <span class="option-category">Layout & Structure</span>
+              <span class="option-name">Bento Grid</span>
+              <span class="option-desc">Modular, boxy, card-based layouts</span>
+            </button>
+            <button class="option-card" data-value="Editorial" data-category="Layout & Structure">
+              <span class="option-category">Layout & Structure</span>
+              <span class="option-name">Editorial</span>
+              <span class="option-desc">Magazine feel, large serif headings, whitespace</span>
+            </button>
+            <button class="option-card" data-value="Swiss Style" data-category="Layout & Structure">
+              <span class="option-category">Layout & Structure</span>
+              <span class="option-name">Swiss Style</span>
+              <span class="option-desc">Grid systems, sans-serif, clean and objective</span>
+            </button>
+            <button class="option-card" data-value="Split-Screen" data-category="Layout & Structure">
+              <span class="option-category">Layout & Structure</span>
+              <span class="option-name">Split-Screen</span>
+              <span class="option-desc">Vertical division, color blocks with imagery</span>
+            </button>
+
+            <!-- Texture & Depth -->
+            <button class="option-card" data-value="Glassmorphism" data-category="Texture & Depth">
+              <span class="option-category">Texture & Depth</span>
+              <span class="option-name">Glassmorphism</span>
+              <span class="option-desc">Translucency, frosted glass, blur effects</span>
+            </button>
+            <button class="option-card" data-value="Claymorphism" data-category="Texture & Depth">
+              <span class="option-category">Texture & Depth</span>
+              <span class="option-name">Claymorphism</span>
+              <span class="option-desc">Soft inflated 3D shapes, friendly and tactile</span>
+            </button>
+            <button class="option-card" data-value="Skeuomorphic" data-category="Texture & Depth">
+              <span class="option-category">Texture & Depth</span>
+              <span class="option-name">Skeuomorphic</span>
+              <span class="option-desc">Realistic textures, physical-looking controls</span>
+            </button>
+            <button class="option-card" data-value="Grainy/Noise" data-category="Texture & Depth">
+              <span class="option-category">Texture & Depth</span>
+              <span class="option-name">Grainy/Noise</span>
+              <span class="option-desc">Film grain overlays, warm textured gradients</span>
+            </button>
+
+            <!-- Atmosphere & Era -->
+            <button class="option-card" data-value="Brutalist" data-category="Atmosphere & Era">
+              <span class="option-category">Atmosphere & Era</span>
+              <span class="option-name">Brutalist</span>
+              <span class="option-desc">Raw, unpolished, high contrast, hard edges</span>
+            </button>
+            <button class="option-card" data-value="Cyberpunk" data-category="Atmosphere & Era">
+              <span class="option-category">Atmosphere & Era</span>
+              <span class="option-name">Cyberpunk</span>
+              <span class="option-desc">Dark mode, neon accents, glitch effects</span>
+            </button>
+            <button class="option-card" data-value="Y2K" data-category="Atmosphere & Era">
+              <span class="option-category">Atmosphere & Era</span>
+              <span class="option-name">Y2K</span>
+              <span class="option-desc">Chrome textures, bubble letters, bright colors</span>
+            </button>
+            <button class="option-card" data-value="Retro-Futurism" data-category="Atmosphere & Era">
+              <span class="option-category">Atmosphere & Era</span>
+              <span class="option-name">Retro-Futurism</span>
+              <span class="option-desc">80s synthwave, sunsets, wireframe grids</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Vibe & Colors -->
+      <div class="step" id="step-3" style="display: none">
+        <div class="step-content">
+          <h2 class="step-title">Set the Vibe</h2>
+          <p class="step-description">Choose adjectives and an optional color direction</p>
+
+          <!-- Adjectives -->
+          <div class="subsection">
+            <h3 class="subsection-title">Adjectives <span class="subsection-hint">Pick 2-4</span></h3>
+            <div class="adjective-pills" id="adjectivePills">
+              <button class="adj-pill" data-value="Modern">Modern</button>
+              <button class="adj-pill" data-value="Edgy">Edgy</button>
+              <button class="adj-pill" data-value="Minimal">Minimal</button>
+              <button class="adj-pill" data-value="Vibrant">Vibrant</button>
+              <button class="adj-pill" data-value="Elegant">Elegant</button>
+              <button class="adj-pill" data-value="Playful">Playful</button>
+              <button class="adj-pill" data-value="Bold">Bold</button>
+              <button class="adj-pill" data-value="Clean">Clean</button>
+              <button class="adj-pill" data-value="Warm">Warm</button>
+              <button class="adj-pill" data-value="Dark">Dark</button>
+              <button class="adj-pill" data-value="Luxurious">Luxurious</button>
+              <button class="adj-pill" data-value="Friendly">Friendly</button>
+              <button class="adj-pill" data-value="Professional">Professional</button>
+              <button class="adj-pill" data-value="Futuristic">Futuristic</button>
+              <button class="adj-pill" data-value="Organic">Organic</button>
+              <button class="adj-pill" data-value="Energetic">Energetic</button>
+            </div>
+          </div>
+
+          <!-- Color Direction -->
+          <div class="subsection">
+            <div class="subsection-title-row">
+              <h3 class="subsection-title">Color Direction</h3>
+              <label class="skip-toggle" id="colorSkipToggle">
+                <span class="skip-toggle-label">I'll pick in Stitch</span>
+                <input type="checkbox" id="colorSkipCheck" />
+                <span class="skip-toggle-track"></span>
+              </label>
+            </div>
+
+            <div class="color-selection-area" id="colorSelectionArea">
+              <!-- Color mode tabs -->
+              <div class="color-mode-tabs" id="colorModeTabs">
+                <button class="color-mode-tab active" data-mode="descriptive">Descriptive</button>
+                <button class="color-mode-tab" data-mode="custom">Custom</button>
+              </div>
+
+              <!-- Descriptive presets panel -->
+              <div class="color-panel" id="colorPanel-descriptive">
+                <div class="option-grid color-grid" id="colorPresets">
+                  <button class="option-card color-card" data-value="Dark Mode OLED">
+                    <span class="color-swatch">
+                      <span style="background:#000000"></span>
+                      <span style="background:#1a1a1a"></span>
+                      <span style="background:#ffffff"></span>
+                      <span style="background:#8b5cf6"></span>
+                    </span>
+                    <span class="option-name">Dark Mode OLED</span>
+                    <span class="option-desc">True black backgrounds, high contrast</span>
+                  </button>
+                  <button class="option-card color-card" data-value="Duotone">
+                    <span class="color-swatch">
+                      <span style="background:#4f46e5"></span>
+                      <span style="background:#7c3aed"></span>
+                      <span style="background:#c4b5fd"></span>
+                      <span style="background:#ede9fe"></span>
+                    </span>
+                    <span class="option-name">Duotone</span>
+                    <span class="option-desc">Two contrasting colors and their shades</span>
+                  </button>
+                  <button class="option-card color-card" data-value="Monochromatic">
+                    <span class="color-swatch">
+                      <span style="background:#1e3a5f"></span>
+                      <span style="background:#3b82f6"></span>
+                      <span style="background:#93c5fd"></span>
+                      <span style="background:#dbeafe"></span>
+                    </span>
+                    <span class="option-name">Monochromatic</span>
+                    <span class="option-desc">Single base hue, cohesive branded look</span>
+                  </button>
+                  <button class="option-card color-card" data-value="Pastel Goth">
+                    <span class="color-swatch">
+                      <span style="background:#111111"></span>
+                      <span style="background:#f9a8d4"></span>
+                      <span style="background:#c4b5fd"></span>
+                      <span style="background:#a7f3d0"></span>
+                    </span>
+                    <span class="option-name">Pastel Goth</span>
+                    <span class="option-desc">Soft pastels with stark black typography</span>
+                  </button>
+                  <button class="option-card color-card" data-value="Earth Tones">
+                    <span class="color-swatch">
+                      <span style="background:#92400e"></span>
+                      <span style="background:#d4a574"></span>
+                      <span style="background:#fdf8f3"></span>
+                      <span style="background:#059669"></span>
+                    </span>
+                    <span class="option-name">Earth Tones</span>
+                    <span class="option-desc">Warm naturals, browns, greens, creams</span>
+                  </button>
+                  <button class="option-card color-card" data-value="Vibrant Gradients">
+                    <span class="color-swatch">
+                      <span style="background:#667eea"></span>
+                      <span style="background:#764ba2"></span>
+                      <span style="background:#f093fb"></span>
+                      <span style="background:#43e97b"></span>
+                    </span>
+                    <span class="option-name">Vibrant Gradients</span>
+                    <span class="option-desc">Bold color transitions, energetic</span>
+                  </button>
+                  <button class="option-card color-card" data-value="High Contrast B&W">
+                    <span class="color-swatch">
+                      <span style="background:#000000"></span>
+                      <span style="background:#333333"></span>
+                      <span style="background:#cccccc"></span>
+                      <span style="background:#ffffff; border:1px solid #e2e8f0"></span>
+                    </span>
+                    <span class="option-name">High Contrast B&W</span>
+                    <span class="option-desc">Black and white with hard angles</span>
+                  </button>
+                  <button class="option-card color-card" data-value="Ocean Blues">
+                    <span class="color-swatch">
+                      <span style="background:#0c1222"></span>
+                      <span style="background:#0ea5e9"></span>
+                      <span style="background:#2dd4bf"></span>
+                      <span style="background:#f0f9ff"></span>
+                    </span>
+                    <span class="option-name">Ocean Blues</span>
+                    <span class="option-desc">Cool blues and teals, calming</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Custom color picker panel -->
+              <div class="color-panel" id="colorPanel-custom" style="display: none">
+                <div class="custom-color-picker">
+                  <div class="color-pick-row">
+                    <label>Your Color</label>
+                    <div class="color-input-group">
+                      <input type="color" id="customPrimary" value="#4f46e5" class="color-input" />
+                      <input type="text" id="customPrimaryHex" class="color-hex-input" value="#4F46E5" maxlength="7" spellcheck="false" />
+                    </div>
+                  </div>
+
+                  <div class="color-pick-row">
+                    <label>Mode</label>
+                    <div class="color-mode-toggle">
+                      <button class="bg-toggle active" data-bg="light" id="bgLight">Light</button>
+                      <button class="bg-toggle" data-bg="dark" id="bgDark">Dark</button>
+                    </div>
+                  </div>
+
+                  <div class="palette-result" id="paletteResult">
+                    <div class="palette-header">
+                      <span class="palette-harmony-name" id="harmonyName">Complementary</span>
+                      <button class="shuffle-btn" id="shuffleBtn" title="Generate a different palette variation">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+                        Shuffle
+                      </button>
+                    </div>
+                    <div class="palette-swatches" id="paletteSwatches"></div>
+                    <div class="palette-labels" id="paletteLabels"></div>
+                  </div>
+                </div>
+              </div>
+            </div><!-- /color-selection-area -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Sections -->
+      <div class="step" id="step-4" style="display: none">
+        <div class="step-content">
+          <h2 class="step-title">Select Sections</h2>
+          <p class="step-description">Pick the sections for your page (select multiple)</p>
+          <div class="option-grid sections-grid" id="sections">
+            <button class="option-card section-card" data-value="a full-width hero section with a large bold headline, a supporting subtitle paragraph, and a prominent CTA button with an optional hero image">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="6" y1="8" x2="18" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><rect x="9" y="15" width="6" height="2" rx="1"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Hero</span>
+                <span class="option-desc">Headline + CTA</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="a sticky top navigation bar with logo on the left, menu links in the center, and a CTA button on the right with mobile hamburger menu">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="4" rx="1"/><line x1="5" y1="6" x2="8" y2="6"/><line x1="14" y1="6" x2="15.5" y2="6"/><line x1="17" y1="6" x2="18.5" y2="6"/><line x1="20" y1="6" x2="21" y2="6"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Navbar</span>
+                <span class="option-desc">Logo + menu links</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="a features section with a centered title and a grid of feature cards, each with an icon, feature name, and description">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Features</span>
+                <span class="option-desc">Key benefits grid</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="a testimonials section showing testimonial cards with quotes, user avatars, names, job titles, and star ratings">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Testimonials</span>
+                <span class="option-desc">Social proof quotes</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="a pricing section with tiered pricing cards showing plan names, prices, feature lists with checkmarks, and CTA buttons highlighting the recommended plan">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Pricing</span>
+                <span class="option-desc">Tiered plan cards</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="an image gallery section with a masonry or grid layout showcasing product screenshots or portfolio images with lightbox effect">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Gallery</span>
+                <span class="option-desc">Image grid or masonry</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="an FAQ section with expandable accordion items, each showing a question that reveals the answer when clicked">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">FAQ</span>
+                <span class="option-desc">Expandable questions</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="a full-width CTA banner section with a bold headline, supporting text, and a prominent call-to-action button on a contrasting background">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="10" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">CTA Banner</span>
+                <span class="option-desc">Call-to-action block</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="a stats/metrics section with large animated counter numbers showing key statistics like users, downloads, or uptime percentage">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Stats</span>
+                <span class="option-desc">Key metrics counters</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="a team section with a grid of team member cards showing photos, names, roles, and optional social media links">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Team</span>
+                <span class="option-desc">Team member cards</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="a footer section with multiple columns for navigation links, social media icons, a newsletter signup form, and copyright information">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="17" width="20" height="4" rx="1"/><line x1="6" y1="19" x2="8" y2="19"/><line x1="11" y1="19" x2="13" y2="19"/><line x1="16" y1="19" x2="18" y2="19"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Footer</span>
+                <span class="option-desc">Links + copyright</span>
+              </div>
+            </button>
+            <button class="option-card section-card" data-value="a logo cloud section showing a row of partner or client logos in grayscale that become colorful on hover, with 'Trusted by' heading">
+              <span class="option-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9.5" y="9" width="5" height="5" rx="1"/><rect x="17" y="9" width="5" height="5" rx="1"/></svg>
+              </span>
+              <div class="section-card-text">
+                <span class="option-name">Logo Cloud</span>
+                <span class="option-desc">Partner/client logos</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Confirm -->
+      <div class="step" id="step-5" style="display: none">
+        <div class="step-content">
+          <h2 class="step-title">Review & Send</h2>
+          <p class="step-description">Check your prompt and send it to Stitch</p>
+
+          <div class="review-list" id="reviewList"></div>
+
+          <div class="prompt-box">
+            <div class="prompt-box-header">Generated Prompt</div>
+            <div class="prompt-text" id="promptPreview"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom navigation -->
+      <div class="nav-bar">
+        <button class="nav-btn nav-btn-back" id="backBtn" style="visibility: hidden">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back
+        </button>
+        <button class="nav-btn nav-btn-next" id="nextBtn" disabled>
+          Next
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modules loaded in dependency order -->
+    <script src="js/state.js"></script>
+    <script src="js/color-utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/color-picker.js"></script>
+    <script src="js/prompt-builder.js"></script>
+    <script src="js/stitch-sender.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

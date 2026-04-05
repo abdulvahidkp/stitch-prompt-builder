@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Stitch Prompt Builder",
+  "version": "1.0.0",
+  "description": "Visual prompt builder for Google Stitch - Step-by-step wizard to generate landing page design prompts",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+    "https://stitch.withgoogle.com/*",
+    "https://app-companion-430619.appspot.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "images/icon-16.png",
+      "48": "images/icon-48.png",
+      "128": "images/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "images/icon-16.png",
+    "48": "images/icon-48.png",
+    "128": "images/icon-128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+B",
+        "mac": "Command+B"
+      }
+    }
+  }
+}
